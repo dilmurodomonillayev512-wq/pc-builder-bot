@@ -30,20 +30,27 @@ async def start_ssh_tunnel(port: int, logger: logging.Logger) -> tuple[str | Non
     try:
         proc = await asyncio.create_subprocess_exec(
             "ssh",
+            "-T",
+            "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=no",
             "-o", "ServerAliveInterval=30",
+            "-o", "ServerAliveCountMax=3",
             "-R", f"80:127.0.0.1:{port}",
             "nokey@localhost.run",
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
         )
         url_pattern = re.compile(r"(https://[a-zA-Z0-9.-]+\.lhr\.life)")
-        for _ in range(30):
+        deadline = asyncio.get_running_loop().time() + 25.0
+        while asyncio.get_running_loop().time() < deadline:
             if proc.stdout is None:
                 break
+            remaining = max(0.5, deadline - asyncio.get_running_loop().time())
             try:
-                line = await asyncio.wait_for(proc.stdout.readline(), timeout=1.0)
+                line = await asyncio.wait_for(proc.stdout.readline(), timeout=min(1.0, remaining))
             except asyncio.TimeoutError:
+                if proc.returncode is not None:
+                    break
                 continue
             if not line:
                 break
