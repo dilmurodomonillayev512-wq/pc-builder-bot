@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PC Builder Bot</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Pill Header (Davra-inspired Royal Violet & Gold Style) -->
+    <header class="topbar">
+      <div class="user-pill" onclick="openTab('profile')">
+        <div class="user-dot" id="prof-dot"></div>
+        <span class="user-pill-name" id="hdr-username">USER</span>
+        <span class="rank-pill">🖥️ Builder</span>
+      </div>
+      <button class="gold-pill" id="btn-quick-curr" onclick="openTab('profile')">
+        🇺🇿 USD
+      </button>
+    </header>
+
+    <!-- Top Segmented Switcher -->
+    <div class="seg-wrap">
+      <button class="seg-btn active" id="seg-builder" onclick="openTab('builder')">
+        <span>🛠️</span> <span data-i18n="nav_builder">Yig'ish</span>
+      </button>
+      <button class="seg-btn" id="seg-presets" onclick="openTab('presets')">
+        <span>⚡</span> <span data-i18n="nav_presets">Tayyor</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- TAB 1: BUILDER -->
+      <section id="tab-builder" class="tab-view active">
+        <div class="hero-card">
+          <div class="hero-brand-row">
+            <span class="bot-title-badge" id="bot-brand-title">PC Builder Bot</span>
+            <span class="watt-pill">⚡ <b id="builder-tdp">0W</b></span>
+          </div>
+
+          <div class="hero-price-label" data-i18n="total_price">Umumiy narx</div>
+          <div class="hero-price" id="builder-total">$0.00</div>
+
+          <div class="compat-pill ok" id="compat-banner">
+            ✅ Barcha qismlar mos
+          </div>
+
+          <div class="fps-strip" id="fps-strip" style="display:none;">
+            <div class="fps-chip"><span>CS2</span><b id="fps-cs2">0</b></div>
+            <div class="fps-chip"><span>Val</span><b id="fps-val">0</b></div>
+            <div class="fps-chip"><span>GTA V</span><b id="fps-gta">0</b></div>
+            <div class="fps-chip"><span>CP2077</span><b id="fps-cp">0</b></div>
+            <div class="fps-chip bn"><span>BN</span><b id="fps-bn">0%</b></div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-gold" onclick="openBudgetModal()">🎯 <span data-i18n="smart_budget">Byudjet</span></button>
+            <button class="btn-violet" onclick="openSaveModal()">💾 <span data-i18n="save">Saqlash</span></button>
+            <button class="btn-violet" onclick="sendReceipt()">🧾 <span data-i18n="receipt">Chek</span></button>
+            <button class="btn-danger" onclick="clearBuild()">🗑️</button>
+          </div>
+        </div>
+
+        <div class="slots-list" id="builder-slots"></div>
+      </section>
+
+      <!-- TAB 2: PRESETS -->
+      <section id="tab-presets" class="tab-view">
+        <div class="section-head">
+          <h2 data-i18n="presets_title">⚡ Tayyor Yig'malar</h2>
+        </div>
+        <div class="presets-grid" id="presets-list"></div>
+      </section>
+
+      <!-- TAB 3: CATALOG -->
+      <section id="tab-catalog" class="tab-view">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="catalog-search" placeholder="RTX 4070, Ryzen 7, Samsung..." oninput="renderCatalog()" />
+        </div>
+        <div class="filter-chips" id="catalog-filters"></div>
+        <div class="catalog-grid" id="catalog-grid"></div>
+      </section>
+
+      <!-- TAB 4: SMART BUDGET -->
+      <section id="tab-budget" class="tab-view">
+        <div class="hero-card" style="text-align:center;">
+          <div style="font-size:38px;margin-bottom:8px;">🎯</div>
+          <h2 style="margin-bottom:6px;" data-i18n="smart_budget">Byudjet bo'yicha tanlash</h2>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Byudjetingizni tanlang — ilova eng kuchli va 100% mos kompyuterni yig'ib beradi:</p>
+          <div id="budget-tiers-grid" class="chip-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE & SETTINGS -->
+      <section id="tab-profile" class="tab-view">
+        <div class="profile-card">
+          <div class="avatar" id="prof-avatar">U</div>
+          <div class="prof-info">
+            <div class="prof-name" id="prof-name">User</div>
+            <div class="prof-meta" id="prof-id">ID: —</div>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <h3 data-i18n="choose_curr">💱 Valyuta (8 ta)</h3>
+          <div class="chip-grid" id="currency-grid"></div>
+        </div>
+
+        <div class="settings-block">
+          <h3 data-i18n="choose_lang">🌐 Til (15 ta)</h3>
+          <div class="chip-grid cols-3" id="language-grid"></div>
+        </div>
+
+        <div class="settings-block">
+          <h3 data-i18n="my_builds">💾 Saqlangan yig'malar</h3>
+          <div id="saved-builds-list" class="saved-list"></div>
+        </div>
+
+        <div class="settings-block">
+          <h3 data-i18n="my_favs">❤️ Sevimli jihozlar</h3>
+          <div id="favorites-list" class="catalog-grid"></div>
+        </div>
+      </section>
+
+      <div class="bot-watermark" id="bot-watermark">@PC_yasash_bot</div>
+    </main>
+
+    <!-- Floating Rounded Bottom Nav with Center Orb -->
+    <nav class="floating-nav">
+      <button class="nav-item" data-tab="catalog" onclick="openTab('catalog')">
+        <span class="nav-ico">📦</span>
+        <span class="nav-txt" data-i18n="nav_catalog">Katalog</span>
+      </button>
+      <button class="nav-item" data-tab="presets" onclick="openTab('presets')">
+        <span class="nav-ico">⚡</span>
+        <span class="nav-txt" data-i18n="nav_presets">Tayyor</span>
+      </button>
+
+      <button class="nav-orb active" data-tab="builder" onclick="openTab('builder')">
+        <span>🛠️</span>
+      </button>
+
+      <button class="nav-item" data-tab="budget" onclick="openTab('budget')">
+        <span class="nav-ico">🎯</span>
+        <span class="nav-txt" data-i18n="smart_budget">Byudjet</span>
+      </button>
+      <button class="nav-item" data-tab="profile" onclick="openTab('profile')">
+        <span class="nav-ico">👤</span>
+        <span class="nav-txt" data-i18n="nav_profile">Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Sheet -->
+  <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

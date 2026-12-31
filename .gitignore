@@ -1,0 +1,17 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Database & runtime generated files
+database/*.db
+database/*.db-journal
+database/*.db-wal
+assets/receipts/
+logs/
+*.log
